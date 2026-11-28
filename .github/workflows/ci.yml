@@ -1,8 +1,13 @@
 name: CI
 
+# Fast-first: local work runs only scoped checks. This workflow is the full gate on PRs to
+# staging/main and in the merge queue. The push to main run stays because the Release workflow
+# (scripts/publish-atlas-release.mjs) waits for a successful CI run on the exact main SHA.
 on:
   pull_request:
     types: [opened, synchronize, reopened]
+    branches: [staging, main]
+  merge_group:
   push:
     branches:
       - main
@@ -132,3 +137,17 @@ jobs:
             ghcr.io/gitleaks/gitleaks@sha256:c00b6bd0aeb3071cbcb79009cb16a60dd9e0a7c60e2be9ab65d25e6bc8abbb7f \
             git --redact --verbose --exit-code 1 /repo
           # gitleaks v8.30.1 — git-aware history scan of the fetched checkout
+
+  full-check:
+    # Single stable status for branch rulesets to require. `ci` already aggregates the mutually
+    # exclusive CI (hosted) / CI (trusted) paths, so no needed job is ever skipped by design.
+    name: Full check
+    if: always()
+    needs: [governance, ci, gitleaks]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: All required jobs passed
+        run: |
+          echo '${{ toJSON(needs) }}'
+          [ "${{ contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled') || contains(needs.*.result, 'skipped') }}" = "false" ]

@@ -16,7 +16,7 @@ runners by default**. Teams with a self-hosted fleet can opt in without replacin
 ## Pipeline layout
 
 ```text
-pull_request / push to main
+pull_request (to staging/main) / merge_group / push to main
   ├── Governance         (licenses, provenance, dependency ownership)
   ├── CI                 (path filter → one install → quality → build → E2E)
   ├── UI Quality         (Storybook build, axe/interaction, visual regression; github-hosted)
@@ -52,7 +52,18 @@ PRs do **not** run the clean-room lifecycle. Ambiguous packaging paths fail clos
 reused `node_modules`).
 
 **Push to `main`** always runs the full suite, including distribution clean-room, UI Quality, and
-Bundle Analysis.
+Bundle Analysis. The Release workflow waits for successful **CI**, **Security Audit**, and **UI
+Quality** runs on the exact `main` commit, so those push runs stay.
+
+`ci.yml` and `ui-quality.yml` run on pull requests that target `staging` or `main` and in the merge
+queue (`merge_group`). A **Full check** job in `ci.yml` depends on **Governance**, **CI**, and
+**Secrets Scan** and fails if any of them failed, was cancelled, or was skipped. It is a single
+stable status for a branch ruleset to require. **CI** already aggregates the mutually exclusive
+hosted and trusted paths, so Full check never sees a by-design skip. **UI Quality** and **Security
+Audit** are separate workflows and remain separate required checks.
+
+There is no `pre-push` hook. Work fast-first locally (scoped lint, typecheck, and tests for what you
+changed); the full suite runs once in CI.
 
 Jest coverage is the canonical unit-test execution in CI (`pnpm test:coverage:all`). CI does not
 also run `pnpm test`. Architecture boundary tests (`pnpm test:boundaries`) and root `scripts` Node
@@ -60,7 +71,8 @@ also run `pnpm test`. Architecture boundary tests (`pnpm test:boundaries`) and r
 
 ## Local parity
 
-Run the same checks before opening a PR:
+CI runs the full set below. Run the parts that match your change locally; reach for the whole list
+only when reproducing a CI failure:
 
 ```bash
 pnpm install --frozen-lockfile
