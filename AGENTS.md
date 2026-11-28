@@ -122,6 +122,7 @@ Thin conveniences that delegate to this guide and executable tooling:
 
 - `.cursor/rules/` — Cursor rules
 - `.cursor/skills/` — Cursor skills (for example `build-atlas-feature`)
+- `.claude/skills/` — Claude Code skills, symlinked to `.cursor/skills/` (one source of truth)
 - `apps/*/CLAUDE.md` — Claude Code pointer to `AGENTS.md`
 
 Generic `AGENTS.md`-compatible agents are the portable path. No MCP server or hosted service is
