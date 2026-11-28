@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync, lstatSync, readFileSync, readlinkSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import test from "node:test";
@@ -7,10 +7,7 @@ import test from "node:test";
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "..");
 
 const agentsMd = readFileSync(path.join(repoRoot, "AGENTS.md"), "utf8");
-const agentsWorkflow = readFileSync(
-  path.join(repoRoot, "docs/how-we-build/agents.md"),
-  "utf8"
-);
+const agentsWorkflow = readFileSync(path.join(repoRoot, "docs/how-we-build/agents.md"), "utf8");
 
 const requiredAgentCommands = [
   "atlas context",
@@ -64,10 +61,7 @@ test("referenced agent documentation paths exist", () => {
 });
 
 test("Cursor adapter delegates to canonical AGENTS.md", () => {
-  const cursorRule = readFileSync(
-    path.join(repoRoot, ".cursor/rules/atlas-core.mdc"),
-    "utf8"
-  );
+  const cursorRule = readFileSync(path.join(repoRoot, ".cursor/rules/atlas-core.mdc"), "utf8");
   assert.match(cursorRule, /AGENTS\.md/);
   assert.match(cursorRule, /atlas context --json/);
   assert.match(cursorRule, /atlas doctor --json/);
@@ -78,6 +72,13 @@ test("Cursor adapter delegates to canonical AGENTS.md", () => {
   );
   assert.match(skill, /agents\.md/);
   assert.match(skill, /atlas context --json/);
+});
+
+test("Claude Code skill adapter is a symlink to the Cursor skill", () => {
+  const adapter = path.join(repoRoot, ".claude/skills/build-atlas-feature");
+  assert.equal(lstatSync(adapter).isSymbolicLink(), true);
+  assert.equal(readlinkSync(adapter), "../../.cursor/skills/build-atlas-feature");
+  assert.equal(existsSync(path.join(adapter, "SKILL.md")), true);
 });
 
 test("CLAUDE.md adapters point to AGENTS.md only", () => {

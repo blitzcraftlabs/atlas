@@ -182,11 +182,12 @@ Keep these as human/agent judgment — do not duplicate mechanically:
 
 ## Cursor and other vendor adapters
 
-| Canonical                  | Adapter (convenience only)                    |
-| -------------------------- | --------------------------------------------- |
-| `AGENTS.md`, this document | `.cursor/rules/atlas-core.mdc`                |
-| Executable CLI + context   | `.cursor/skills/build-atlas-feature/SKILL.md` |
-| `AGENTS.md`                | `apps/*/CLAUDE.md` (`@AGENTS.md`)             |
+| Canonical                  | Adapter (convenience only)                                                             |
+| -------------------------- | -------------------------------------------------------------------------------------- |
+| `AGENTS.md`, this document | `.cursor/rules/atlas-core.mdc`                                                         |
+| Executable CLI + context   | `.cursor/skills/build-atlas-feature/SKILL.md`                                          |
+| Executable CLI + context   | `.claude/skills/build-atlas-feature` (symlink to `.cursor/skills/build-atlas-feature`) |
+| `AGENTS.md`                | `apps/*/CLAUDE.md` (`@AGENTS.md`)                                                      |
 
 Adapters link and delegate to canonical sources. If Cursor disappears tomorrow, Atlas remains
 operable via `AGENTS.md`, `pnpm atlas context`, and the CLI.
