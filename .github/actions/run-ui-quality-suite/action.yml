@@ -17,8 +17,8 @@ runs:
           exit 0
         fi
 
-        BASE="${{ github.event.pull_request.base.sha }}"
-        HEAD="${{ github.event.pull_request.head.sha }}"
+        BASE="${{ github.event.pull_request.base.sha || github.event.merge_group.base_sha }}"
+        HEAD="${{ github.event.pull_request.head.sha || github.event.merge_group.head_sha }}"
 
         BOOTSTRAP_PATTERN='^(scripts/ui-quality-paths\.mjs|scripts/__tests__/ui-quality-paths\.test\.mjs|scripts/lib/ci-path-classification\.mjs|scripts/__tests__/ci-path-classification\.test\.mjs|scripts/storybook-critical-policy\.mjs|scripts/__tests__/storybook-critical-policy\.test\.mjs|scripts/__fixtures__/storybook-critical-policy/|scripts/license-exceptions\.mjs|scripts/license-policy\.mjs|packages/ui/\.storybook/critical-stories\.json|packages/ui/\.storybook/a11y-exceptions\.json|\.github/workflows/ui-quality\.yml|\.github/actions/run-ui-quality-suite/action\.yml)'
 

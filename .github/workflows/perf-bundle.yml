@@ -3,6 +3,7 @@ name: Performance - Bundle Analysis
 on:
   pull_request:
     types: [opened, synchronize, reopened]
+    branches: [staging, main]
   push:
     branches:
       - main

@@ -18,8 +18,8 @@ runs:
           exit 0
         fi
 
-        BASE="${{ github.event.pull_request.base.sha }}"
-        HEAD="${{ github.event.pull_request.head.sha }}"
+        BASE="${{ github.event.pull_request.base.sha || github.event.merge_group.base_sha }}"
+        HEAD="${{ github.event.pull_request.head.sha || github.event.merge_group.head_sha }}"
         node scripts/ci-change-paths.mjs --git-diff "$BASE" "$HEAD" >> "$GITHUB_OUTPUT"
 
     - name: Check for forbidden lockfiles
@@ -187,7 +187,7 @@ runs:
     - name: Skip application checks (docs-only change)
       if:
         steps.detect.outputs.app != 'true' && steps.detect.outputs.distribution != 'true' &&
-        github.event_name == 'pull_request'
+        github.event_name != 'push'
       shell: bash
       run:
         echo 'Docs-only PR. Skipped install, lint, typecheck, tests, build, E2E, and distribution
