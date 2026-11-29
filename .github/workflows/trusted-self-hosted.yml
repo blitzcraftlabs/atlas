@@ -41,7 +41,7 @@ jobs:
     runs-on:
       group: ${{ vars.ATLAS_CI_RUNNER_GROUP || 'Blitzcraft Trusted CI' }}
       labels: ci
-    timeout-minutes: 90
+    timeout-minutes: 30
     env:
       CODECOV_TOKEN: ${{ secrets.CODECOV_TOKEN }}
       BUDGET_TOTAL_STATIC_JS_KB: 3000

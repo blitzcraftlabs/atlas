@@ -3,7 +3,7 @@ name: UI Quality
 # Push to main stays: the Release workflow waits for a successful UI Quality run on the main SHA.
 on:
   pull_request:
-    types: [opened, synchronize, reopened]
+    types: [opened, synchronize, reopened, ready_for_review]
     branches: [staging, main]
   merge_group:
   push:
@@ -11,8 +11,10 @@ on:
       - main
 
 concurrency:
-  group: ui-quality-${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
+  # A new PR push cancels the older run. Pushes and merge-queue runs get their own group, so they
+  # are never cancelled, running or pending.
+  group: ui-quality-${{ github.workflow }}-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 permissions:
   contents: read
@@ -62,7 +64,7 @@ jobs:
     name: UI Quality (hosted)
     needs: detect
     if: |
-      needs.detect.outputs.ui == 'true' &&
+      needs.detect.outputs.ui == 'true' && !github.event.pull_request.draft &&
       (vars.ATLAS_CI_RUNNER_PROFILE != 'self-hosted' ||
       (github.event_name == 'pull_request' &&
       github.event.pull_request.head.repo.full_name != github.repository))
@@ -88,7 +90,7 @@ jobs:
     name: UI Quality (trusted)
     needs: detect
     if: |
-      needs.detect.outputs.ui == 'true' &&
+      needs.detect.outputs.ui == 'true' && !github.event.pull_request.draft &&
       vars.ATLAS_CI_RUNNER_PROFILE == 'self-hosted' &&
       (github.event_name != 'pull_request' ||
       github.event.pull_request.head.repo.full_name == github.repository)
